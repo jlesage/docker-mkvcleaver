@@ -7,6 +7,21 @@ log() {
     echo ">>> $*"
 }
 
+# Use /deps/<basename> when that file exists, otherwise download the URL.
+resolve_local_file() {
+    _src="$1"
+    if [ -f "$_src" ]; then
+        printf '%s\n' "$_src"
+        return 0
+    fi
+    _base="$(basename "${_src%%[\?#]*}")"
+    if [ -f "/deps/$_base" ]; then
+        printf '%s\n' "/deps/$_base"
+        return 0
+    fi
+    return 1
+}
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 MKVCLEAVER_URL="${1:-}"
@@ -127,7 +142,11 @@ chown -R root:root "$WINEPREFIX"
 
 log "Downloading MKVCleaver source..."
 mkdir /tmp/mkvcleaver-source
-curl -# -L -f -e "$MKVCLEAVER_REFERER" "$MKVCLEAVER_SOURCE_URL" | bsdtar -xv --strip 1 -C /tmp/mkvcleaver-source
+if MKVCLEAVER_SOURCE_FILE="$(resolve_local_file "$MKVCLEAVER_SOURCE_URL")"; then
+    bsdtar -xv --strip 1 -f "$MKVCLEAVER_SOURCE_FILE" -C /tmp/mkvcleaver-source
+else
+    curl -# -L -f -e "$MKVCLEAVER_REFERER" "$MKVCLEAVER_SOURCE_URL" | bsdtar -xv --strip 1 -C /tmp/mkvcleaver-source
+fi
 
 log "Patching MKVCleaver source..."
 PATCHES="
@@ -152,7 +171,11 @@ cp -av /tmp/mkvcleaver-source /opt/mkvcleaver/source
 #
 
 log "Downloading MKVCleaver..."
-curl -# -L -f -e "$MKVCLEAVER_REFERER" -o /tmp/MKVCleaver_portable.exe "$MKVCLEAVER_URL"
+if MKVCLEAVER_EXE="$(resolve_local_file "$MKVCLEAVER_URL")"; then
+    cp "$MKVCLEAVER_EXE" /tmp/MKVCleaver_portable.exe
+else
+    curl -# -L -f -e "$MKVCLEAVER_REFERER" -o /tmp/MKVCleaver_portable.exe "$MKVCLEAVER_URL"
+fi
 
 log "Installing MKVCleaver third-party dependencies..."
 

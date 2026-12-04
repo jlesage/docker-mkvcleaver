@@ -38,6 +38,7 @@ ARG AUTOIT_URL
 ARG MKVTOOLNIX_URL
 ARG MEDIAINFO_URL
 COPY --from=winetricks /tmp/winetricks-install /
+COPY deps /deps
 COPY src/mkvcleaver /build
 RUN /build/build.sh \
         "$MKVCLEAVER_URL" \
