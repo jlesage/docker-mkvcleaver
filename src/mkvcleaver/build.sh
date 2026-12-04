@@ -75,7 +75,7 @@ apk --no-cache add \
     python3 \
     py3-pip \
 
-pip3 install --no-cache-dir \
+pip3 install --break-system-packages --no-cache-dir \
     autoit-ripper \
     pefile \
 

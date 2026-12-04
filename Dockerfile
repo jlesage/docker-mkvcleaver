@@ -22,7 +22,7 @@ ARG MEDIAINFO_URL=https://mediaarea.net/download/binary/libmediainfo0/${MEDIAINF
 ARG WINETRICKS_URL=https://github.com/Winetricks/winetricks/archive/refs/tags/${WINETRICKS_VERSION}.tar.gz
 
 # Build winetricks.
-FROM alpine:3.18 AS winetricks
+FROM alpine:3.20 AS winetricks
 ARG WINETRICKS_URL
 RUN \
     apk --no-cache add curl make && \
@@ -31,7 +31,7 @@ RUN \
     DESTDIR=/tmp/winetricks-install make -C /tmp/winetricks install
 
 # Build MKVCleaver.
-FROM alpine:3.18 AS mkvcleaver
+FROM alpine:3.20 AS mkvcleaver
 ARG MKVCLEAVER_URL
 ARG MKVCLEAVER_SOURCE_URL
 ARG AUTOIT_URL
@@ -48,7 +48,7 @@ RUN /build/build.sh \
         "$AUTOIT_URL"
 
 # Pull base image.
-FROM jlesage/baseimage-gui:alpine-3.18-v4.15.2
+FROM jlesage/baseimage-gui:alpine-3.20-v4.15.2
 
 ARG MKVCLEAVER_VERSION
 ARG DOCKER_IMAGE_VERSION
