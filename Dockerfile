@@ -48,7 +48,7 @@ RUN /build/build.sh \
         "$AUTOIT_URL"
 
 # Pull base image.
-FROM jlesage/baseimage-gui:alpine-3.20-v4.15.3
+FROM jlesage/baseimage-gui:alpine-3.20-v4.15.4
 
 ARG MKVCLEAVER_VERSION
 ARG DOCKER_IMAGE_VERSION
